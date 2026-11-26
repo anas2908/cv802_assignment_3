@@ -25,7 +25,7 @@
 \twocolumn[{\renewcommand\twocolumn[1][]{#1}%
 \maketitle\vspace{-34pt}
 \begin{center}
-\includegraphics[width=0.86\textwidth]{../figs/fig_strip.jpg}\\[-1pt]
+\includegraphics[width=0.78\textwidth]{../figs/fig_strip.jpg}\\[-1pt]
 \captionof{figure}{Three of the 16 held-out photos (not used in training) next to each method's render from the same camera.}
 \label{fig:teaser}\vspace{3pt}
 \begin{minipage}[t]{0.6\textwidth}\centering\resizebox{\linewidth}{!}{\input{table_main.tex}}
@@ -38,10 +38,18 @@ training minutes (runs shared one RTX~5000~Ada), images per second, primitives (
 \end{center}\vspace{-6pt}}]
 \thispagestyle{empty}
 
+\renewenvironment{abstract}{\centerline{\bf Abstract}\vspace{1pt}\it}{\par\vspace{1pt}}
+\begin{abstract}
+We render a person from new viewpoints using only 125 photos and their Sub-project~1 cameras. NeRF, TensoRF,
+3DGS and Mip-Splatting are trained with the authors' code (Gaussians from 100k random points) and shown live
+in the course starter GUI. Mip-Splatting is best (\MipPSNR\,dB, LPIPS \MipLPIPS); at a quarter of the size it
+keeps \MipZoomOut\,dB, 3DGS only \GsZoomOut\,dB.
+\end{abstract}
+
 \section{Introduction}
-The task is to render a person from \emph{new} viewpoints (preset-path video, interactive viewer). Input: only the 125 photos
-(four iPhone lenses, video frames) and their cameras from Sub-project~1, undistorted; no point cloud is used, and the Gaussian methods start from 100k random points. Person masks give
-a white background; 1000\,px. Every 8th photo (16) is held out, as in~\cite{kerbl20233dgs}.
+Goal: \emph{new} views of a person (preset-path video, live viewer). Input: only the 125 photos
+(four iPhone lenses, video frames) and their Sub-project~1 cameras, undistorted; no point cloud is used, and the Gaussian
+methods start from 100k random points. Masks give a white background; every 8th photo (16) is held out~\cite{kerbl20233dgs}.
 
 \section{Methods}
 \paragraph{NeRF~\cite{mildenhall2020nerf} and TensoRF~\cite{chen2022tensorf}}
@@ -56,8 +64,8 @@ $\Sigma'=JW\Sigma W^\top J^\top$ (EWA splatting~\cite{zwicker2001ewa}), sorted b
 adds a 3D smoothing filter (no Gaussian finer than the photos sample) and a 2D Mip filter instead of 3DGS's fixed
 screen-space dilation, so renders at other zoom levels do not alias.
 
-All use the authors' code (NeRF: nerf-pytorch, the PyTorch port of the original), white background, 30k
-iterations; NeRF 1\,h (\NfIters\ steps; the paper 200k+). Extra: 3DGS with the room (\FullPSNR\,dB).
+All use the authors' code (NeRF: nerf-pytorch), white background, 30k iterations; NeRF 1\,h (\NfIters\ steps;
+paper 200k+). Extra: 3DGS of the room (\FullPSNR\,dB).
 
 \section{Results}
 Table~\ref{tab:main}, Fig.~\ref{fig:teaser}: Mip-Splatting is the most faithful (\MipPSNR\,dB, LPIPS
@@ -65,16 +73,16 @@ Table~\ref{tab:main}, Fig.~\ref{fig:teaser}: Mip-Splatting is the most faithful 
 \GsLPIPS\ vs \NfLPIPS, \TfLPIPS), and the Gaussian methods draw at \GsFPS--\MipFPS\ images per second while the ray
 marchers need seconds per image. Table~\ref{tab:zoom} tests the claim of~\cite{yu2024mip}: at a quarter of the size
 3DGS falls to \GsZoomOut\,dB, its Gaussians thinner than a pixel, while Mip-Splatting keeps \MipZoomOut\,dB.
-Ablation: starting from the Sub-project~1 point cloud instead of random points gives \GsPclPSNR\ (3DGS),
-\MipPclPSNR\ (Mip-Splatting) and \FullPclPSNR\,dB (room): it helps 3DGS and the room, not Mip-Splatting.
+Ablation: a Sub-project~1 point-cloud start gives \GsPclPSNR\ (3DGS), \MipPclPSNR\ (Mip) and
+\FullPclPSNR\,dB (room): it helps 3DGS and the room, not Mip-Splatting.
 
 \section{Conclusion}
-\textbf{(1)~Gaussian methods suit this task:} they preserve fine detail such as the shirt print and the face and
-render in real time, whereas the ray-marching methods produce softer images at a second or more per image.
+\textbf{(1)~Gaussian methods suit this task:} they keep fine detail (shirt print, face) and render in real time;
+ray marching is softer and takes seconds per image.
 \textbf{(2)~Mip-Splatting is the best choice:} it leads on every metric and at every zoom level. \textbf{(3)~Images
 and cameras suffice:} from random initialisation every method learns the person; a point cloud helps only where
-views are scarce, as for the room. \textbf{(4)~Coverage and training time are the limits:} regions that no photo
-observes cannot be recovered, and NeRF requires far more than one hour of training.
+views are scarce (the room). \textbf{(4)~Coverage and training time are the limits:} unseen regions are lost,
+and NeRF needs far more than one hour.
 
 \clearpage   % content on page 1, references on page 2
 {\small

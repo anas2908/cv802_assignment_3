@@ -2,7 +2,7 @@
 (a) the point cloud and photo cameras, (b) a Sub-project 2 mesh rasterised by Open3D, (c) the novel view of a
 trained model from the same camera, (d) the real held-out photo.
 
-    python docs/make_gui_figure.py results docs/figs/fig_gui.jpg     (env with open3d + torch)
+    python docs/make_gui_figure.py code/results docs/figs/fig_gui.jpg     (env with open3d + torch)
 """
 import sys
 from pathlib import Path
@@ -13,7 +13,7 @@ import open3d.visualization.rendering as rendering
 import torch
 from PIL import Image, ImageDraw, ImageFont
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "code"))
 from modules.nvs.cameras import Camera  # noqa: E402
 from modules.nvs.session import NVSSession  # noqa: E402
 

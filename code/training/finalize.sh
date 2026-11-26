@@ -6,6 +6,7 @@
 set -Eeuo pipefail
 source "$(dirname -- "${BASH_SOURCE[0]}")/env.sh"
 HI="${CV802_HIRES:-/l/users/${USER}/cv802_sp2/outputs/twodgs/twodgs-v2-30k-1600/work/scene/images}"
+DOCS="$(cd "${CODE}/.." && pwd)/docs"    # report, slides and figures live next to code/
 DOCS_PY="${CV802_DOCS_PY:-/l/users/${USER}/cv802_sp2/envs/docs/bin/python}"
 V="${SP3}/results/videos"; mkdir -p "${V}"
 trap 'status eval 0 failed "see logs/finalize.log"' ERR
@@ -31,15 +32,15 @@ status videos 100 done "5 orbit videos (8 s)"
 
 status gui 85 running "exporting results/ for the GUI"
 "${GS_PY}" "${CODE}/training/export_bundle.py" "${SP3}" "${CODE}/results"
-"${MIP_PY}" "${CODE}/docs/make_gui_figure.py" "${CODE}/results" "${CODE}/docs/figs/fig_gui.jpg"
+"${MIP_PY}" "${DOCS}/make_gui_figure.py" "${CODE}/results" "${DOCS}/figs/fig_gui.jpg"
 CUDA_VISIBLE_DEVICES= "${MIP_PY}" "${CODE}/tests/test_nvs.py" "${CODE}/results"
 status gui 100 done "results/ exported, tests pass"
 
 status report 70 running "figures + LaTeX"
-"${GS_PY}" "${CODE}/docs/make_figures.py" "${SP3}"
-( cd "${CODE}/docs/report" && "${GS_PY}" build_tables.py && pdflatex -interaction=nonstopmode main >/dev/null && bibtex main >/dev/null \
+"${GS_PY}" "${DOCS}/make_figures.py" "${SP3}"
+( cd "${DOCS}/report" && "${GS_PY}" build_tables.py && pdflatex -interaction=nonstopmode main >/dev/null && bibtex main >/dev/null \
     && pdflatex -interaction=nonstopmode main >/dev/null && pdflatex -interaction=nonstopmode main | grep "Output written" )
 status report 100 done "docs/report/main.pdf"
 status slides 70 running "building the draft deck"
-"${DOCS_PY}" "${CODE}/docs/slides/build_slides.py"
+"${DOCS_PY}" "${DOCS}/slides/build_slides.py"
 status slides 100 done "docs/slides/CV802_SP3_slides_draft.pptx"

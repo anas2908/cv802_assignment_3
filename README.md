@@ -5,7 +5,7 @@ Anas Khan · MBZUAI · CV802
 The person photographed in Sub-projects 1 and 2 is turned into four 3D scene models that can be rendered from **any
 new viewpoint**: **NeRF**, **TensoRF**, **3D Gaussian Splatting (3DGS)** and **Mip-Splatting**, each trained with
 its authors' code. A 3DGS model of the whole room is an extra. The results can be explored interactively in the
-**course starter GUI**, which this project extends (Open3D, `main.py` + `modules/gui/`). The GUI renders every model
+**course starter GUI**, which this project extends (Open3D, `code/main.py` + `code/modules/gui/`). The GUI renders every model
 live from the 3D view's camera while you drag, compares a render with the real held-out photo, exports MP4s along a
 camera path, and also runs the Sub-project 2 surface reconstruction.
 
@@ -16,11 +16,12 @@ camera path, and also runs the Sub-project 2 surface reconstruction.
 |---|---|
 | Report (CVPR style: one page + references) | [`report.pdf`](report.pdf) (same as [`docs/report/main.pdf`](docs/report/main.pdf), LaTeX source alongside) |
 | Slides | [`slides.pdf`](slides.pdf) (same as [`docs/slides/`](docs/slides/) PDF; the `.pptx` is there too) |
-| Result videos along a preset camera path | [`results/videos/`](results/videos/) (one MP4 per method, 8 s orbit) |
-| Interactive viewer (starter GUI, extended) | `bash run_gui.sh` → [Interactive viewer](#interactive-viewer-built-on-the-course-starter-gui) |
-| Trained models, cameras, held-out photos | [`results/`](results/) |
-| All scores (every run, per photo, ablation) | [`results/metrics.json`](results/metrics.json) |
-| Training, evaluation, figures, report and slide builders | [`training/`](training/), [`docs/`](docs/) |
+| Result videos along a preset camera path | [`code/results/videos/`](code/results/videos/) (one MP4 per method, 8 s orbit) |
+| Code (all of it) | [`code/`](code/): the extended starter code, renderers, training scripts, trained results and tests |
+| Interactive viewer (starter GUI, extended) | `cd code && bash run_gui.sh` → [Interactive viewer](#interactive-viewer-built-on-the-course-starter-gui) |
+| Trained models, cameras, held-out photos | [`code/results/`](code/results/) |
+| All scores (every run, per photo, ablation) | [`code/results/metrics.json`](code/results/metrics.json) |
+| Training and evaluation scripts; report, slide and figure sources | [`code/training/`](code/training/); [`docs/`](docs/) |
 
 **Contents:** [Input and initialisation](#input-and-initialisation) ·
 [Methods](#methods) · [Results](#results) · [Interactive viewer](#interactive-viewer-built-on-the-course-starter-gui) ·
@@ -44,7 +45,7 @@ cloud from Sub-project 1 is used to build the models.
 - **NeRF and TensoRF** need no 3D points. They learn density and colour along the camera rays.
 - **3DGS and Mip-Splatting start from dense random points**, as instructed. 100,000 points are drawn
   uniformly at random inside the person's bounding box (300,000 inside the room box for the room scene), all grey
-  ([`training/make_random_init.py`](training/make_random_init.py)). This is also the 3DGS authors' setting for
+  ([`training/make_random_init.py`](code/training/make_random_init.py)). This is also the 3DGS authors' setting for
   their synthetic scenes. During training, densification grows them to 149k (3DGS), 197k (Mip-Splatting) and
   910k (room) Gaussians.
 - **Ablation:** the same Gaussian runs started from the Sub-project 1 point cloud instead. They are scored
@@ -53,7 +54,7 @@ cloud from Sub-project 1 is used to build the models.
 ## Methods
 
 All four methods are trained with their authors' code, cloned and pinned by
-[`training/setup_envs.sh`](training/setup_envs.sh). The official code is not modified; the only addition is a data
+[`training/setup_envs.sh`](code/training/setup_envs.sh). The official code is not modified; the only addition is a data
 loader for TensoRF, because each of our photos has its own intrinsics. 3DGS, Mip-Splatting and TensoRF train for
 30k iterations, and the person models use a white background.
 
@@ -65,7 +66,7 @@ loader for TensoRF, because each of our photos has its own intrinsics. 3DGS, Mip
 | Mip-Splatting | Yu et al., CVPR 2024 | [mip-splatting](https://github.com/autonomousvision/mip-splatting) (`dda02ab`) | 3DGS plus a 3D smoothing filter (no Gaussian finer than the photos can resolve) and a 2D Mip filter (anti-aliasing at any zoom) |
 
 NeRF trains for a fixed one hour (43,760 steps; the paper uses 200k+), with nerf-pytorch's Blender settings
-([`training/train_nerf.py`](training/train_nerf.py) builds rays per photo, because the photos come from four lenses).
+([`training/train_nerf.py`](code/training/train_nerf.py) builds rays per photo, because the photos come from four lenses).
 
 ## Results
 
@@ -89,7 +90,7 @@ same GPU.
 - **TensoRF** shows floaters around the person.
 - **The room is hard.** Every photo looks at the person, so walls and ceiling are seen from few directions and only
   far away, and away from the photo cameras the room breaks up into streaks
-  ([video](results/videos/3dgs_full.mp4)).
+  ([video](code/results/videos/3dgs_full.mp4)).
 
 ### Zoom test: rendering at other sizes
 
@@ -121,10 +122,10 @@ Mip-Splatting scores the same either way.
 
 ### Videos
 
-The preset path is an 8-second orbit around the person (240 frames, [`results/orbit_path.json`](results/orbit_path.json)).
+The preset path is an 8-second orbit around the person (240 frames, [`results/orbit_path.json`](code/results/orbit_path.json)).
 The GUI can export any model along this path or along your own keyframes.
 
-| [NeRF](results/videos/nerf.mp4) | [TensoRF](results/videos/tensorf.mp4) | [3DGS](results/videos/3dgs.mp4) | [Mip-Splatting](results/videos/mip.mp4) | [Whole room (3DGS)](results/videos/3dgs_full.mp4) |
+| [NeRF](code/results/videos/nerf.mp4) | [TensoRF](code/results/videos/tensorf.mp4) | [3DGS](code/results/videos/3dgs.mp4) | [Mip-Splatting](code/results/videos/mip.mp4) | [Whole room (3DGS)](code/results/videos/3dgs_full.mp4) |
 |---|---|---|---|---|
 
 The NeRF video is rendered at half resolution (360×480), because NeRF renders slowly.
@@ -137,15 +138,15 @@ The NeRF video is rendered at half resolution (360×480), because NeRF renders s
 
 ```bash
 git clone https://github.com/anas2908/cv802_assignment_3.git   # or unzip the downloaded ZIP
-cd cv802_assignment_3                                           # (the ZIP unpacks to cv802_assignment_3-main)
+cd cv802_assignment_3/code                                      # (the ZIP unpacks to cv802_assignment_3-main)
 bash run_gui.sh
 ```
 
-[`run_gui.sh`](run_gui.sh) creates a `.venv` on first use, installs [`requirements.txt`](requirements.txt) and opens
+[`run_gui.sh`](code/run_gui.sh) creates a `.venv` on first use, installs [`requirements.txt`](code/requirements.txt) and opens
 the trained results (`python main.py results`). It needs Python 3.10–3.12; on a Mac without it, run
 `brew install python@3.11`. The renderers run on the Apple GPU (PyTorch MPS), on an NVIDIA GPU, or on the CPU.
 
-On Windows the steps are the same in PowerShell (not tested):
+On Windows the steps are the same in PowerShell, inside `code/` (not tested):
 `py -3.11 -m venv .venv`, then `.venv\Scripts\python -m pip install -r requirements.txt`, then
 `.venv\Scripts\python main.py results`.
 
@@ -161,7 +162,7 @@ On Windows the steps are the same in PowerShell (not tested):
     *Seconds*, and **Export MP4…**.
 - **Meshes (Sub-project 2)**
   - **Extract mesh** runs our own Screened Poisson implementation from Sub-project 2
-    ([`modules/surface/`](modules/surface/)) on the open point cloud: a 128³ grid in about 10 s on a laptop CPU, or 256³.
+    ([`modules/surface/`](code/modules/surface/)) on the open point cloud: a 128³ grid in about 10 s on a laptop CPU, or 256³.
   - **Save mesh…** writes the result as `.ply`/`.obj`.
   - The textured Sub-project 2 meshes (Screened Poisson and NKSR) are in the list too.
   - All meshes are rasterised by Open3D in the same 3D view. *File › Open mesh…* opens any `.obj`, `.ply` or `.glb`.
@@ -170,19 +171,19 @@ On Windows the steps are the same in PowerShell (not tested):
 `python main.py <folder>` also opens a COLMAP result (Sub-project 1), and `python main.py <mesh>` opens a mesh.
 
 **How a laptop renders the trained models.** The official 3DGS and Mip-Splatting rasterisers are CUDA-only.
-[`modules/nvs/`](modules/nvs/) repeats the official forward passes in plain PyTorch, for inference only (nothing is
+[`modules/nvs/`](code/modules/nvs/) repeats the official forward passes in plain PyTorch, for inference only (nothing is
 trained there):
 
-- [`gaussians.py`](modules/nvs/gaussians.py): EWA projection, spherical-harmonics colour, 16×16 tiles, depth sort,
+- [`gaussians.py`](code/modules/nvs/gaussians.py): EWA projection, spherical-harmonics colour, 16×16 tiles, depth sort,
   front-to-back blending with the same thresholds, and Mip-Splatting's 3D and 2D filters.
-- [`tensorf.py`](modules/nvs/tensorf.py): the VM planes and lines, the occupancy mask and the ray marching.
-- [`nerf.py`](modules/nvs/nerf.py): nerf-pytorch's network, encoding and hierarchical sampling.
+- [`tensorf.py`](code/modules/nvs/tensorf.py): the VM planes and lines, the occupancy mask and the ray marching.
+- [`nerf.py`](code/modules/nvs/nerf.py): nerf-pytorch's network, encoding and hierarchical sampling.
 
 On the held-out photos they reproduce the official renders: 3DGS 105 dB and Mip-Splatting 103 dB mean PSNR between
 the two renderers, so the images are identical up to rounding (`training/eval_gs.py --check-ours`).
 
 **Model files.** To keep the repository and its ZIP under 100 MB, the models in `results/models/` are packed
-([`modules/nvs/packing.py`](modules/nvs/packing.py), written by [`training/export_bundle.py`](training/export_bundle.py)).
+([`modules/nvs/packing.py`](code/modules/nvs/packing.py), written by [`training/export_bundle.py`](code/training/export_bundle.py)).
 Every packed model is re-rendered and compared with the official renders:
 
 | Model | File | Packing | PSNR vs official render |
@@ -199,7 +200,8 @@ All scores above come from the official models and renderers, not from the packe
 
 The project starts from the course starter code
 ([mbzuai-metaverse/CV802-starter-code](https://github.com/mbzuai-metaverse/CV802-starter-code), `assignment1/`). Its
-structure is kept, and the Sub-project 1 and 2 work lives in the same application:
+structure is kept inside [`code/`](code/) (paths below are relative to it), and the Sub-project 1 and 2 work lives in
+the same application:
 
 | Path | Origin | Change in this project |
 |---|---|---|
@@ -210,12 +212,12 @@ structure is kept, and the Sub-project 1 and 2 work lives in the same applicatio
 | `modules/colmap/model_io.py`, `tests/test_colmap_api.py`, `tests/test_model_io.py`, `tests/test_e10_checkpoint.py`, `tests/test_paste_copy.py` | Sub-project 1 | unchanged |
 | `modules/surface/` | Sub-project 2 (own Screened Poisson: normals, CG solver, marching tetrahedra) | now runs from the GUI (*Extract mesh*) |
 | `modules/nvs/` | **new** | cameras and camera paths, PyTorch renderers for the trained models, results-folder session, model packing |
-| `training/`, `docs/`, `results/`, `tests/test_nvs.py`, `run_gui.sh`, `requirements.txt` | **new / extended** | data preparation, training with the official code, evaluation, export; report and slides; trained results; tests |
+| `training/`, `results/`, `tests/test_nvs.py`, `run_gui.sh`, `requirements.txt` | **new / extended** | data preparation, training with the official code, evaluation, export; trained results; tests |
 
 ## Reproducing the results
 
-Training ran on a Slurm cluster with one NVIDIA RTX 5000 Ada (32 GB). Paths are set in
-[`training/env.sh`](training/env.sh): `CV802_SP3_ROOT` is the working folder, by default `/l/users/$USER/cv802_sp3`.
+All commands run inside `code/`. Training ran on a Slurm cluster with one NVIDIA RTX 5000 Ada (32 GB). Paths are set in
+[`training/env.sh`](code/training/env.sh): `CV802_SP3_ROOT` is the working folder, by default `/l/users/$USER/cv802_sp3`.
 
 1. **Environments and official code:** `bash training/setup_envs.sh`. This clones the four repositories at the commits
    above and builds two `uv` environments (Python 3.10, PyTorch 2.1, CUDA 12.1). The `gs` environment holds the 3DGS
@@ -254,15 +256,20 @@ The Sub-project 1 tests are in `tests/` too.
 ## Repository layout
 
 ```text
-main.py, modules/gui/      course starter GUI (Sub-project 1) + novel-view panel and mesh panel
-modules/colmap/            Sub-project 1: SfM (COLMAP / pycolmap), unchanged
-modules/surface/           Sub-project 2: own Screened Poisson (normals, CG solver on GPU/CPU, marching tetrahedra)
-modules/nvs/               Sub-project 3: cameras and paths, PyTorch renderers (Gaussians, TensoRF, NeRF), session, packing
-training/                  data preparation, random initialisation, training with the official code, evaluation, export
-results/                   models/ (5 trained models), videos/, photos/ (16 held-out), meshes/ (Sub-project 2),
-                           scene.json (cameras, split), metrics.json (all scores), points.ply, orbit_path.json
-docs/                      report/ (LaTeX + PDF), slides/ (PDF + PPTX + builder), figs/ and the figure scripts
-tests/                     Sub-project 1 SfM tests, Sub-project 3 renderer / camera / mesh tests
+README.md                    this file
+report.pdf                   the report (copy of docs/report/main.pdf)
+slides.pdf                   the slides (copy of the PDF in docs/slides/)
+code/                        all code
+  main.py, modules/gui/      course starter GUI (Sub-project 1) + novel-view panel and mesh panel
+  modules/colmap/            Sub-project 1: SfM (COLMAP / pycolmap)
+  modules/surface/           Sub-project 2: own Screened Poisson (normals, CG solver on GPU/CPU, marching tetrahedra)
+  modules/nvs/               Sub-project 3: cameras and paths, PyTorch renderers (Gaussians, TensoRF, NeRF), session, packing
+  training/                  data preparation, random initialisation, training with the official code, evaluation, export
+  results/                   models/ (5 trained models), videos/, photos/ (16 held-out), meshes/ (Sub-project 2),
+                             scene.json (cameras, split), metrics.json (all scores), points.ply, orbit_path.json
+  tests/                     Sub-project 1 SfM tests, Sub-project 3 renderer / camera / mesh tests
+  run_gui.sh, requirements.txt
+docs/                        report/ (LaTeX + PDF), slides/ (PDF + PPTX + builder), figs/ and the figure scripts
 ```
 
 ## References

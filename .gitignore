@@ -1,6 +1,6 @@
 pyrightconfig.json
-datasets/*
-!datasets/.gitkeep
+code/datasets/*
+!code/datasets/.gitkeep
 .venv/
 __pycache__/
 *.pyc
